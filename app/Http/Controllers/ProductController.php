@@ -84,9 +84,10 @@ class ProductController extends Controller
       return view('users.show_my-products', compact('products', 'categoryCounts'));
   }
 
-    // Add new Product based on the User added Product when the Product is being submitted
-  public function store(Request $request) {
-    // Check if the uploaded file is valid
+  // Add new Product based on the User added Product when the Product is being submitted
+  public function store(Request $request)
+  {
+    // Filter uploaded files to keep only valid ones
     if ($request->hasFile('image_urls')) {
       $validFiles = array_values(array_filter($request->file('image_urls'), function ($file) {
         return $file && $file->isValid();
@@ -94,7 +95,7 @@ class ProductController extends Controller
       $request->files->set('image_urls', $validFiles);
     }
 
-    // Add Product data to the database
+    // Merge user_id and default condition into the request
     $request->merge([
       'user_id' => Auth::id(),
       'condition' => $request->condition ?? '-',
@@ -113,33 +114,29 @@ class ProductController extends Controller
       'user_id' => ['required', 'exists:users,id'],
     ]);
 
-    // Check whether the category is 'Service', then set stock to null
+    // Set stock to null if the category is 'Service'
     if ($validation['category'] === 'Service') {
       $validation['stock'] = null;
     }
 
-    // Make a new product (without image_url first)
+    // Create a new product without image_urls
     $productData = collect($validation)->except('image_urls')->toArray();
     $product = Product::create($productData);
 
-    // Store the image file to storage and create a product_images relationship
-    if ($request->hasFile('image_urls')) {
-      $firstImagePath = null;
+    // Store image files to storage and create product_images relationships
+    $firstImagePath = null;
 
-      foreach ($request->file('image_urls') as $index => $file) {
-        $path = $file->store('products', 'public');
-        $product->images()->create(['image_url' => $path]);
+    foreach ($request->file('image_urls') as $index => $file) {
+      $path = $file->store('products', 'public');
+      $product->images()->create(['image_url' => $path]);
 
-        if ($index === 0) {
-          $firstImagePath = $path;
-        }
-      }
-
-      // Update main product cover image with the first image
-      if ($firstImagePath) {
-        $product->update(['image_url' => $firstImagePath]);
+      if ($index === 0) {
+        $firstImagePath = $path;
       }
     }
+
+    // Update main product cover image with the first image
+    $product->update(['image_url' => $firstImagePath]);
 
     // Redirect to the product index page with a success toast message
     return redirect()

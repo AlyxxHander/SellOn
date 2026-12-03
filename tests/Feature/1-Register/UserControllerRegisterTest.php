@@ -43,14 +43,14 @@ class UserControllerRegisterTest extends TestCase
           ->andReturnUsing(fn (string $value) => password_hash($value, PASSWORD_BCRYPT));
       // Menyiapkan payload data registrasi sesuai seluruh aturan validasi
       $registrationData = [
-          'name'                  => 'Budi Santoso',
-          'nim'                   => '202210370311001',
-          'major'                 => 'Informatika',
-          'email'                 => 'budi@webmail.umm.ac.id',
-          'whatsapp_no'           => '081234567890',
-          'role'                  => 'user',
-          'password'              => 'password123',
-          'password_confirmation' => 'password123',
+        'name'                  => 'Budi Santoso',
+        'nim'                   => '202210370311001',
+        'major'                 => 'Informatika',
+        'email'                 => 'budi@webmail.umm.ac.id',
+        'whatsapp_no'           => '081234567890',
+        'role'                  => 'user',
+        'password'              => 'password123',
+        'password_confirmation' => 'password123',
       ];
 
       // =====================================================================

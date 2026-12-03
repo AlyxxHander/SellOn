@@ -27,7 +27,7 @@ class FavoriteControllerToggleTest extends TestCase
   public function test_toggle_adds_product_to_favorites_and_redirects_back(): void
   {
     // =====================================================================
-    // Arrange: Menyiapkan user login, produk di database, dan URL asal
+  // Arrange: Menyiapkan user login, produk di database, dan URL asal
     // =====================================================================
     $user = User::factory()->create();
     $product = Product::factory()->create([
